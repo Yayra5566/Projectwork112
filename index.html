@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="tobipharm-csrf-2025" />
+  <title>TOBIPHARM — Pharmacy Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════════ -->
+<div class="login-screen" id="login-screen">
+
+  <!-- Decorative left column (visible on desktop) -->
+  <div class="login-illustration">
+    <div class="login-tagline">
+      Precision care<br/>for <em>every patient</em><br/>every time.
+    </div>
+    <p class="login-meta">
+      TOBIPHARM's management system helps your team track expiry dates,
+      manage inventory, process sales, and keep complete audit trails —
+      all from one place.
+    </p>
+    <div class="login-pills">
+      <span class="login-chip">FDA Licensed</span>
+      <span class="login-chip">NHIS Accredited</span>
+      <span class="login-chip">Accra, Ghana</span>
+      <span class="login-chip">Est. 2018</span>
+    </div>
+  </div>
+
+  <!-- Login card -->
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-pill">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 00-6 0c0 .14.11.56.18 1H10c-.55 0-1 .45-1 1v2c0 .55.45 1 1 1h10c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1zm-8-1c0-.55.45-1 1-1s1 .45 1 1h-2zM17.5 13c-2.49 0-4.5 2.01-4.5 4.5S15.01 22 17.5 22s4.5-2.01 4.5-4.5S19.99 13 17.5 13zm0 7a2.5 2.5 0 010-5 2.5 2.5 0 010 5zM3 21.5h8v-8H3v8zm2-6h4v4H5v-4z"/>
+        </svg>
+      </div>
+      <div class="login-brand">TOBIPHARM</div>
+      <div class="login-sub">Pharmacy Management System</div>
+    </div>
+
+    <div id="login-error" class="login-error"></div>
+
+    <div class="login-form">
+      <div class="fg">
+        <label>Staff ID</label>
+        <input type="text" id="li-id" placeholder="e.g. TP-001" autocomplete="username" />
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input
+          type="password"
+          id="li-pw"
+          placeholder="••••••••"
+          autocomplete="current-password"
+          onkeydown="if(event.key==='Enter') doLogin()"
+        />
+      </div>
+      <button
+        class="btn btn-primary"
+        style="width:100%;justify-content:center;padding:10px;margin-top:4px"
+        onclick="doLogin()"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/>
+        </svg>
+        Sign in
+      </button>
+    </div>
+
+    <div class="login-hint">
+      <strong>Demo credentials</strong><br/>
+      Admin &nbsp;&nbsp;&nbsp;&nbsp;→ TP-001 / admin123<br/>
+      Pharmacist → TP-002 / pharma123<br/>
+      Cashier &nbsp;&nbsp;&nbsp;→ TP-003 / cash123
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR OVERLAY (mobile)
+═══════════════════════════════════════════════ -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-pill">
+      <svg viewBox="0 0 24 24">
+        <path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 00-6 0c0 .14.11.56.18 1H10c-.55 0-1 .45-1 1v2c0 .55.45 1 1 1h10c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1zm-8-1c0-.55.45-1 1-1s1 .45 1 1h-2zM17.5 13c-2.49 0-4.5 2.01-4.5 4.5S15.01 22 17.5 22s4.5-2.01 4.5-4.5S19.99 13 17.5 13zm0 7a2.5 2.5 0 010-5 2.5 2.5 0 010 5zM3 21.5h8v-8H3v8zm2-6h4v4H5v-4z"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="name">TOBIPHARM</div>
+      <div class="tagline" id="sidebar-version">Pharmacy Suite</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Menu</div>
+
+    <button class="nav-item active" id="nav-home" onclick="showPage('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </button>
+
+    <button class="nav-item" id="nav-inventory" onclick="showPage('inventory')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v4H3V3zm0 6h12v4H3V9zm0 6h18v4H3v-4z"/></svg>
+      Inventory
+      <span class="nav-badge" id="nav-alert-count" style="display:none">0</span>
+    </button>
+
+    <button class="nav-item" id="nav-sales" onclick="showPage('sales')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.1 17 7 17h12v-2H7.42l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0023.46 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      Sales / POS
+    </button>
+
+    <button class="nav-item" id="nav-history" onclick="showPage('history')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+      Sales History
+    </button>
+
+    <div class="nav-section" style="margin-top:8px" id="nav-admin-section">Admin</div>
+
+    <button class="nav-item admin-only" id="nav-admin" onclick="showPage('admin')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+      Admin Panel
+    </button>
+
+    <button class="nav-item admin-only" id="nav-users" onclick="showPage('users')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      User Management
+    </button>
+
+    <button class="nav-item admin-only" id="nav-audit" onclick="showPage('audit')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4zM5 22a2 2 0 01-2-2V4a2 2 0 012-2h14a2 2 0 012 2v16a2 2 0 01-2 2H5z"/></svg>
+      Audit Log
+    </button>
+
+    <div class="nav-section" style="margin-top:8px">Account</div>
+
+    <button class="nav-item" onclick="doLogout()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+      Sign out
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar" id="sb-avatar" style="background:linear-gradient(135deg,var(--accent),var(--blue))">?</div>
+      <div>
+        <div class="user-name" id="sb-name">–</div>
+        <span class="user-role-badge" id="sb-role-badge">–</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN AREA
+═══════════════════════════════════════════════ -->
+<div class="main" id="main-area" style="display:none">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="hamburger" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <div>
+        <h2 id="page-title">TOBIPHARM</h2>
+        <div class="crumb" id="page-crumb">Home</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbar-date"></span>
+      <button class="btn btn-primary" id="topbar-btn" style="display:none" onclick="openAddModal()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        <span id="topbar-btn-label">Add</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ HOME ══ -->
+  <div class="page active" id="page-home" style="display:flex;flex-direction:column;">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge"><span></span>Pharmacy Management System</div>
+          <h1>Manage <em>TOBIPHARM</em><br/>with precision.</h1>
+          <p>Track expiry dates, manage stock, process sales, manage staff — all in one place.</p>
+          <div class="hero-actions">
+            <button class="hero-btn primary" onclick="showPage('inventory')">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v4H3V3zm0 6h12v4H3V9zm0 6h18v4H3v-4z"/></svg>
+              Open Inventory
+            </button>
+            <button class="hero-btn outline" onclick="showPage('sales')">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59L5.25 8.04A1 1 0 005.21 9H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0023.46 4H5.21l-.94-2H1z"/></svg>
+              Make a Sale
+            </button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="mini-stat-grid">
+            <div class="mini-stat green"><div class="lbl">Total SKUs</div><div class="num" id="hero-total">–</div></div>
+            <div class="mini-stat red"><div class="lbl">Expired</div><div class="num" id="hero-expired">–</div></div>
+            <div class="mini-stat amber"><div class="lbl">Expiring Soon</div><div class="num" id="hero-soon">–</div></div>
+            <div class="mini-stat blue"><div class="lbl">Revenue Today</div><div class="num" id="hero-rev">–</div></div>
+          </div>
+          <div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">7-day sales (GHS)</div>
+          <div style="display:flex;align-items:flex-end;gap:4px;height:44px" id="hero-bars"></div>
+          <div style="display:flex;gap:4px;margin-top:3px" id="hero-bar-labels"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="about">
+      <h2>Everything TOBIPHARM needs</h2>
+      <p>Built for pharmacy operations in Ghana — dispensing, tracking, reporting.</p>
+      <div class="features-grid">
+        <div class="feat-card" onclick="showPage('inventory')">
+          <div class="feat-icon" style="background:var(--accent-dim)">
+            <svg viewBox="0 0 24 24" fill="var(--accent)"><path d="M3 3h18v4H3V3zm0 6h12v4H3V9zm0 6h18v4H3v-4z"/></svg>
+          </div>
+          <h3>Inventory Tracking</h3>
+          <p>Monitor medicines, batches, expiry dates, and stock in real time.</p>
+        </div>
+        <div class="feat-card" onclick="showPage('sales')">
+          <div class="feat-icon" style="background:var(--blue-dim)">
+            <svg viewBox="0 0 24 24" fill="var(--blue)"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.1 17 7 17h12v-2H7.42l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0023.46 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+          </div>
+          <h3>Point of Sale</h3>
+          <p>Cash, MoMo, Card, NHIS Insurance — fast checkout with receipts.</p>
+        </div>
+        <div class="feat-card" onclick="showPage('history')">
+          <div class="feat-icon" style="background:var(--purple-dim)">
+            <svg viewBox="0 0 24 24" fill="var(--purple)"><path d="M9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4zM5 22a2 2 0 01-2-2V4a2 2 0 012-2h14a2 2 0 012 2v16a2 2 0 01-2 2H5z"/></svg>
+          </div>
+          <h3>Sales Reports</h3>
+          <p>Full history with date filters, payment breakdown, CSV export.</p>
+        </div>
+        <div class="feat-card admin-only" onclick="showPage('users')">
+          <div class="feat-icon" style="background:var(--amber-dim)">
+            <svg viewBox="0 0 24 24" fill="var(--amber)"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </div>
+          <h3>User Management</h3>
+          <p>Add staff, assign roles (Admin / Pharmacist / Cashier), set passwords.</p>
+        </div>
+        <div class="feat-card admin-only" onclick="showPage('audit')">
+          <div class="feat-icon" style="background:rgba(26,122,114,.10)">
+            <svg viewBox="0 0 24 24" fill="#1a7a72"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+          </div>
+          <h3>Audit Log</h3>
+          <p>Full trail of who added, edited, sold, or deleted any record.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon" style="background:var(--red-dim)">
+            <svg viewBox="0 0 24 24" fill="var(--red)"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          </div>
+          <h3>CSV Export</h3>
+          <p>Download inventory and sales for audits, stocktaking, or management.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section" id="contact">
+      <div class="info-block">
+        <h2>About TOBIPHARM</h2>
+        <p>A community pharmacy committed to quality, affordable medicines and professional healthcare services in Ghana.</p>
+        <p>Our digital system ensures every medicine is tracked from arrival to dispensing — keeping patients safe.</p>
+        <ul class="info-list">
+          <li><span>✦</span> Licensed by the Food &amp; Drugs Authority (FDA) Ghana</li>
+          <li><span>✦</span> NHIS-accredited dispensing point</li>
+          <li><span>✦</span> Serving patients since 2018</li>
+          <li><span>✦</span> Cold chain and room-temperature storage</li>
+          <li><span>✦</span> Over 200 medicines in active inventory</li>
+        </ul>
+      </div>
+      <div>
+        <div class="contact-card">
+          <h3>Get in touch</h3>
+          <div class="c-item">
+            <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+            <div><div class="c-label">Address</div><div class="c-val">Accra, Greater Accra, Ghana</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+            <div><div class="c-label">Phone</div><div class="c-val">+233 20 000 0000</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+            <div><div class="c-label">Email</div><div class="c-val">info@tobipharm.gh</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg></div>
+            <div><div class="c-label">Hours</div><div class="c-val">Mon–Sat: 7:00 am – 9:00 pm</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <div class="ft-brand">TOBIPHARM</div>
+      <p>© 2025 TOBIPHARM. All rights reserved. Licensed by FDA Ghana.</p>
+    </footer>
+  </div>
+
+  <!-- ══ INVENTORY ══ -->
+  <div class="page content" id="page-inventory">
+    <div class="alert-banner" id="alert-banner" style="display:none">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      <span id="alert-text"></span>
+    </div>
+    <div class="stats stats-5">
+      <div class="stat-card c-blue"><div class="stat-label">Total SKUs</div><div class="stat-val" id="st-total">0</div><div class="stat-sub">items in catalog</div></div>
+      <div class="stat-card c-red"><div class="stat-label">Expired</div><div class="stat-val" id="st-expired">0</div><div class="stat-sub">past expiry</div></div>
+      <div class="stat-card c-amber"><div class="stat-label">Expiring ≤30d</div><div class="stat-val" id="st-critical">0</div><div class="stat-sub">critical threshold</div></div>
+      <div class="stat-card c-orange"><div class="stat-label">Low stock</div><div class="stat-val" id="st-low">0</div><div class="stat-sub">below 10%</div></div>
+      <div class="stat-card c-green"><div class="stat-label">Good standing</div><div class="stat-val" id="st-good">0</div><div class="stat-sub">no issues</div></div>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="inv-search" placeholder="Search name, category, supplier, batch…" oninput="renderInv()" />
+      </div>
+      <select id="inv-cat" onchange="renderInv()"><option value="">All categories</option></select>
+      <select id="inv-sort" onchange="renderInv()">
+        <option value="name">Sort: Name A–Z</option>
+        <option value="expiry">Sort: Expiry (soonest)</option>
+        <option value="stock-asc">Sort: Stock (lowest)</option>
+      </select>
+      <button class="btn btn-ghost" onclick="exportInvCSV()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        Export CSV
+      </button>
+    </div>
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="setInvTab('all',this)">All <span class="count" id="itc-all">0</span></button>
+      <button class="ftab" onclick="setInvTab('expired',this)">Expired <span class="count" id="itc-expired">0</span></button>
+      <button class="ftab" onclick="setInvTab('critical',this)">≤30d <span class="count" id="itc-critical">0</span></button>
+      <button class="ftab" onclick="setInvTab('warning',this)">≤90d <span class="count" id="itc-warning">0</span></button>
+      <button class="ftab" onclick="setInvTab('low',this)">Low stock <span class="count" id="itc-low">0</span></button>
+      <button class="ftab" onclick="setInvTab('good',this)">Good <span class="count" id="itc-good">0</span></button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortInv('name')">Medicine <span class="si" id="ish-name">↕</span></th>
+            <th class="hide-sm" onclick="sortInv('category')">Category <span class="si" id="ish-category">↕</span></th>
+            <th onclick="sortInv('expiry')">Expiry <span class="si" id="ish-expiry">↕</span></th>
+            <th onclick="sortInv('stock')">Stock <span class="si" id="ish-stock">↕</span></th>
+            <th class="hide-sm">Level</th>
+            <th>Status</th>
+            <th>FOF</th>
+            <th style="text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="inv-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ SALES POS ══ -->
+  <div class="page content" id="page-sales">
+    <div class="stats stats-4" style="margin-bottom:18px">
+      <div class="stat-card c-green"><div class="stat-label">Today's revenue</div><div class="stat-val" id="ss-today">GHS 0</div><div class="stat-sub" id="ss-today-s">0 transactions</div></div>
+      <div class="stat-card c-blue"><div class="stat-label">This month</div><div class="stat-val" id="ss-month">GHS 0</div><div class="stat-sub" id="ss-month-s">0 transactions</div></div>
+      <div class="stat-card c-purple"><div class="stat-label">All-time revenue</div><div class="stat-val" id="ss-total">GHS 0</div><div class="stat-sub" id="ss-total-s">0 sales total</div></div>
+      <div class="stat-card c-amber"><div class="stat-label">Avg. basket</div><div class="stat-val" id="ss-avg">GHS 0</div><div class="stat-sub">per transaction</div></div>
+    </div>
+    <div class="pos-layout">
+      <div>
+        <div class="toolbar" style="margin-bottom:10px">
+          <div class="search-wrap" style="flex:1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="pos-search" placeholder="Search medicine to add to cart…" oninput="renderPOS()" />
+          </div>
+          <select id="pos-cat" onchange="renderPOS()"><option value="">All categories</option></select>
+        </div>
+        <div class="pos-results" id="pos-results"></div>
+      </div>
+      <div class="cart">
+        <div class="cart-header">
+          <h4>Cart <span id="cart-count" style="color:var(--text3);font-size:12px;font-weight:400"></span></h4>
+          <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px" onclick="clearCart()">Clear</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+          <div class="cart-empty">No items yet.<br/>Search and click to add.</div>
+        </div>
+        <div class="cart-footer">
+          <input class="cart-input" type="text" id="cart-customer" placeholder="Customer name (optional)" />
+          <select class="cart-input" id="cart-payment">
+            <option value="Cash">Cash</option>
+            <option value="MoMo">Mobile Money (MoMo)</option>
+            <option value="Card">Card</option>
+            <option value="Insurance">Insurance / NHIS</option>
+          </select>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <input class="cart-input" style="margin:0;flex:1" type="number" id="cart-discount" placeholder="Discount %" min="0" max="100" oninput="updateCartTotals()" />
+            <span style="font-size:12px;color:var(--text3)">% off</span>
+          </div>
+          <div class="cart-row"><span class="clabel">Subtotal</span><span class="cval" id="cart-subtotal">GHS 0.00</span></div>
+          <div class="cart-row"><span class="clabel">Discount</span><span class="cval" id="cart-disc-amt" style="color:var(--red)">– GHS 0.00</span></div>
+          <div class="cart-row total-row"><span class="clabel">Total</span><span class="cval" id="cart-total" style="color:var(--accent)">GHS 0.00</span></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;padding:10px" onclick="processSale()" id="checkout-btn" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-2 .9-2 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+            Process Sale
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HISTORY ══ -->
+  <div class="page content" id="page-history">
+    <div class="stats stats-4" style="margin-bottom:18px">
+      <div class="stat-card c-green"><div class="stat-label">Today's revenue</div><div class="stat-val" id="hs-today">GHS 0</div><div class="stat-sub" id="hs-today-s">0 sales</div></div>
+      <div class="stat-card c-blue"><div class="stat-label">This month</div><div class="stat-val" id="hs-month">GHS 0</div><div class="stat-sub" id="hs-month-s">0 sales</div></div>
+      <div class="stat-card c-purple"><div class="stat-label">All-time</div><div class="stat-val" id="hs-all">GHS 0</div><div class="stat-sub" id="hs-all-s">0 sales</div></div>
+      <div class="stat-card c-amber"><div class="stat-label">Avg. basket</div><div class="stat-val" id="hs-avg">GHS 0</div><div class="stat-sub">per transaction</div></div>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="hist-search" placeholder="Search receipt #, customer, medicine…" oninput="renderHistory()" />
+      </div>
+      <input type="date" id="hist-from" onchange="renderHistory()" title="From" />
+      <input type="date" id="hist-to" onchange="renderHistory()" title="To" />
+      <select id="hist-pay" onchange="renderHistory()">
+        <option value="">All payments</option>
+        <option>Cash</option>
+        <option>MoMo</option>
+        <option>Card</option>
+        <option>Insurance</option>
+      </select>
+      <button class="btn btn-ghost" onclick="exportSalesCSV()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        Export CSV
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Receipt #</th>
+            <th>Date &amp; time</th>
+            <th class="hide-sm">Customer</th>
+            <th>Items</th>
+            <th class="hide-sm">Served by</th>
+            <th class="hide-sm">Payment</th>
+            <th>Total</th>
+            <th style="text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="hist-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ ADMIN PANEL ══ -->
+  <div class="page content" id="page-admin">
+    <div class="admin-grid">
+      <div class="admin-card ac-green" onclick="showPage('inventory')">
+        <div class="admin-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v4H3V3zm0 6h12v4H3V9zm0 6h18v4H3v-4z"/></svg></div>
+        <h3>Inventory</h3>
+        <p>Manage all medicines, expiry dates, stock levels.</p>
+      </div>
+      <div class="admin-card ac-blue" onclick="showPage('history')">
+        <div class="admin-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg></div>
+        <h3>Sales Reports</h3>
+        <p>View all transactions, revenue summaries, CSV export.</p>
+      </div>
+      <div class="admin-card ac-purple" onclick="showPage('users')">
+        <div class="admin-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+        <h3>User Management</h3>
+        <p>Add staff, assign roles, deactivate accounts.</p>
+      </div>
+      <div class="admin-card ac-amber" onclick="showPage('audit')">
+        <div class="admin-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+        <h3>Audit Log</h3>
+        <p>Full trail of all system activity by all users.</p>
+      </div>
+      <div class="admin-card ac-red" onclick="resetData()">
+        <div class="admin-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg></div>
+        <h3>Reset Demo Data</h3>
+        <p>Restore all seed inventory and sales to defaults.</p>
+      </div>
+      <div class="admin-card ac-teal" onclick="exportAll()">
+        <div class="admin-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></div>
+        <h3>Export Everything</h3>
+        <p>Download full inventory + sales as CSV files.</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <h3 style="font-family:var(--display);font-size:14px;font-weight:500;margin-bottom:12px;color:var(--text)">System stats</h3>
+        <div class="stats stats-3" style="margin-bottom:0">
+          <div class="stat-card c-green" style="animation-delay:.05s"><div class="stat-label">Staff users</div><div class="stat-val" id="adm-users">0</div><div class="stat-sub">active accounts</div></div>
+          <div class="stat-card c-blue" style="animation-delay:.1s"><div class="stat-label">Total sales</div><div class="stat-val" id="adm-sales">0</div><div class="stat-sub">all time</div></div>
+          <div class="stat-card c-purple" style="animation-delay:.15s"><div class="stat-label">Revenue</div><div class="stat-val" id="adm-rev">GHS 0</div><div class="stat-sub">all time</div></div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:var(--display);font-size:14px;font-weight:500;margin-bottom:12px;color:var(--text)">Recent audit entries</h3>
+        <div class="table-wrap" style="animation:none"><div id="admin-audit-mini"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ USER MANAGEMENT ══ -->
+  <div class="page content" id="page-users">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="user-search" placeholder="Search by name, staff ID, role…" oninput="renderUsers()" />
+      </div>
+      <button class="btn btn-primary" onclick="openAddUserModal()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        Add user
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff member</th>
+            <th>Staff ID</th>
+            <th>Role</th>
+            <th class="hide-sm">Last login</th>
+            <th>Status</th>
+            <th style="text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ AUDIT LOG ══ -->
+  <div class="page content" id="page-audit">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="audit-search" placeholder="Search action, user, details…" oninput="renderAudit()" />
+      </div>
+      <select id="audit-type" onchange="renderAudit()">
+        <option value="">All actions</option>
+        <option>LOGIN</option>
+        <option>LOGOUT</option>
+        <option>ADD_MED</option>
+        <option>EDIT_MED</option>
+        <option>DELETE_MED</option>
+        <option>SALE</option>
+        <option>ADD_USER</option>
+        <option>EDIT_USER</option>
+      </select>
+      <button class="btn btn-ghost" onclick="auditLog=[];saveData();renderAudit();showToast('Audit log cleared','info')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        Clear log
+      </button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="audit-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main-area -->
+
+<!-- ══════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════ -->
+
+<!-- Inventory modal -->
+<div class="modal-backdrop" id="inv-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="inv-modal-title">Add medicine</h3>
+      <button class="modal-close" onclick="closeInvModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group span2"><label>Medicine name *</label><input type="text" id="f-name" placeholder="e.g. Amoxicillin 500mg" /></div>
+        <div class="form-group"><label>Category *</label><input type="text" id="f-cat" placeholder="e.g. Antibiotics" /></div>
+        <div class="form-group"><label>Supplier</label><input type="text" id="f-supplier" placeholder="e.g. PharmaCo Ltd" /></div>
+        <div class="form-group"><label>Batch number</label><input type="text" id="f-batch" placeholder="e.g. BT-1234" /></div>
+        <div class="form-group"><label>Manufacture date</label><input type="date" id="f-mfg" /></div>
+        <div class="form-group"><label>Expiry date *</label><input type="date" id="f-expiry" /></div>
+        <div class="form-group"><label>Current stock *</label><input type="number" id="f-stock" min="0" /></div>
+        <div class="form-group"><label>Max capacity *</label><input type="number" id="f-maxstock" min="1" /></div>
+        <div class="form-group"><label>Unit</label>
+          <select id="f-unit">
+            <option>tablets</option><option>capsules</option><option>sachets</option>
+            <option>bottles</option><option>vials</option><option>ampoules</option>
+            <option>tubes</option><option>strips</option><option>packs</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Storage</label>
+          <select id="f-storage">
+            <option>Room temperature</option><option>Refrigerated (2–8°C)</option>
+            <option>Frozen (−20°C)</option><option>Cool &amp; dry</option><option>Protect from light</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Reorder level</label><input type="number" id="f-reorder" min="0" /></div>
+        <div class="form-group"><label>Unit price (GHS)</label><input type="number" id="f-price" min="0" step="0.01" /></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeInvModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInvModal()">Save medicine</button>
+    </div>
+  </div>
+</div>
+
+<!-- User modal -->
+<div class="modal-backdrop" id="user-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="user-modal-title">Add user</h3>
+      <button class="modal-close" onclick="closeUserModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Full name *</label><input type="text" id="u-name" placeholder="e.g. Kofi Asante" /></div>
+        <div class="form-group"><label>Staff ID *</label><input type="text" id="u-id" placeholder="e.g. TP-004" /></div>
+        <div class="form-group"><label>Role *</label>
+          <select id="u-role">
+            <option value="cashier">Cashier</option>
+            <option value="pharmacist">Pharmacist</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Password *</label><input type="password" id="u-pw" placeholder="Minimum 6 characters" /></div>
+        <div class="form-group"><label>Email</label><input type="email" id="u-email" placeholder="staff@tobipharm.gh" /></div>
+        <div class="form-group"><label>Status</label>
+          <select id="u-status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeUserModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUserModal()">Save user</button>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt modal -->
+<div class="modal-backdrop" id="receipt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Receipt — TOBIPHARM</h3>
+      <button class="modal-close" onclick="closeReceiptModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="receipt" id="receipt-content"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeReceiptModal()">Close</button>
+      <button class="btn btn-primary" onclick="window.print()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+        Print
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- External JS -->
+<script src="app.js"></script>
+
+</body>
+</html>
